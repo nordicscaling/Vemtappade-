@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vem tappade? · Vellinge</title>
+<meta name="description" content="Har du hittat en vante, nycklar eller ett gosedjur i Vellinge kommun? Sätt ut en nål på kartan där du hittade det, så kan ägaren hitta tillbaka.">
+<meta name="theme-color" content="#0a5f7a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <div>
+      <h1>Vem tappade?</h1>
+      <span class="kom">Vellinge kommun</span>
+      <p>Har du hittat en vante, nycklar eller ett gosedjur? Sätt ut en nål där du hittade det, så kan ägaren se var det ligger.</p>
+    </div>
+    <button class="btn" id="add" type="button">Lägg upp ett fynd</button>
+  </div>
+</header>
+
+<main>
+  <div class="mapw">
+    <div id="map" aria-label="Karta över upphittade saker i Vellinge kommun"></div>
+    <div class="banner" id="banner">Tryck på kartan där du hittade saken</div>
+  </div>
+
+  <aside>
+    <div class="mode" id="mode"></div>
+
+    <form id="f">
+      <h2>Nytt fynd</h2>
+      <p class="sub" id="fpl">Letar efter din position…</p>
+      <div class="row tight">
+        <button class="btn alt small" type="button" id="gps">Använd min position</button>
+      </div>
+      <label for="pic">Bild</label>
+      <input type="file" id="pic" accept="image/*" capture="environment">
+      <img class="prev" id="prev" alt="Förhandsvisning av din bild">
+      <label for="sak">Vad har du hittat?</label>
+      <select id="sak"></select>
+      <label for="txt">Kort text</label>
+      <input type="text" id="txt" maxlength="120" placeholder="t.ex. hängde på staketet vid busshållplatsen">
+      <div class="row">
+        <button class="btn" type="submit" id="pub">Lägg upp</button>
+        <button class="btn alt" type="button" id="cancel">Avbryt</button>
+      </div>
+      <p class="msg" id="fmsg"></p>
+    </form>
+
+    <h2>Hittat just nu</h2>
+    <p class="sub">Tryck på ett fynd för att se var det ligger. Inlägget försvinner när någon har hämtat saken, eller efter tre veckor.</p>
+    <select id="fsak" aria-label="Visa sorts sak"></select>
+    <div class="list" id="list"><div class="empty">Laddar fynd…</div></div>
+  </aside>
+</main>
+
+<footer>
+  Vem tappade? är ett gratis grannprojekt, just nu i Vellinge kommun. Hittar du något av värde, som en plånbok eller en mobil, ska det anmälas till polisen som hittegods.
+  Bilder skalas ner och platsinformation i bildfilen tas bort innan uppladdning.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
