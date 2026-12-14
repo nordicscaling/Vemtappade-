@@ -26,6 +26,7 @@
   --deep:#0a5f7a;
   --red:#d7352b;
   --amber:#f2a900;
+  --lost:#2f6fd6;
   --shadow:0 10px 30px rgba(8,30,40,.16),0 2px 6px rgba(8,30,40,.08);
   --hh:60px;
 }
@@ -147,6 +148,36 @@ form,#detail,#step1{display:none}
 .link{border:0;background:none;color:var(--deep);font-weight:600;font-size:15px;padding:8px 4px;cursor:pointer}
 .addbig{margin:4px 0 2px;font-size:17px}
 .addbig span{font-weight:700;margin-right:2px}
+#add3,.tback{display:none}
+.tablost #add2{display:none}
+.tablost #add3{display:block}
+.tablost .tback{display:block;padding:0 0 4px;text-align:left}
+.tablost .ptop{flex-wrap:wrap}
+.tablost .ptop .tback{flex-basis:100%}
+.lostchip{position:absolute;z-index:2;top:12px;left:12px;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px 6px 10px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--lost);font-weight:600;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+.lostchip svg{width:16px;height:16px}
+.lostchip b{background:var(--lost);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
+.lostchip b:empty{display:none}
+.tablost .lostchip,.adding .lostchip{display:none}
+@media(min-width:761px){.lostchip{left:auto;right:56px}}
+.addbig.lost{background:var(--lost)}
+@media(hover:hover){.addbig.lost:hover{box-shadow:0 4px 14px rgba(47,111,214,.3)}}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px;width:100%}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:var(--mut);font-weight:600;font-size:15px;cursor:pointer}
+.tabs button span{font-weight:500;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tabs button[data-t=tappat][aria-selected=true]{color:var(--lost)}
+.lostmode .btn.wide#pub,.lostmode #pick{background:var(--lost)}
+.lostmode .picked{background:#eaf1fd;border-color:#b9cff5}
+.lostmode .picked path,.lostmode .aim path,.pin.lost path{fill:var(--lost)}
+.pin.photo.lost span{border-color:#cfe0fb}
+.pin.photo.lost i{background:#cfe0fb}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eaf1fd;color:var(--lost);margin-left:6px;vertical-align:2px}
+.badge.found{background:#fff1ef;color:var(--red)}
+.match{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.match h3{font-size:15px;margin:0 0 8px}
+.match .item{background:var(--soft)}
+.seen{width:100%;margin-top:4px}
 @keyframes pindrop{0%{transform:translateY(-26px) scale(1.15)}60%{transform:translateY(2px) scale(.96)}100%{transform:none}}
 .pin.picked-pin{animation:pindrop .35s ease-out}
 .pin.picked-pin path{fill:var(--amber)}
@@ -178,6 +209,7 @@ form,#detail,#step1{display:none}
 .pin svg{width:100%;height:100%;display:block}
 .pin.sel{transform:scale(1.2)}
 .pin.sel path{fill:var(--deep)}
+.pin.lost.sel path{fill:#173f80}
 .pin.photo{width:52px;height:60px;position:relative}
 .pin.photo span{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;border:3px solid #fff;overflow:hidden;background:var(--line);box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .pin.photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -189,6 +221,8 @@ form,#detail,#step1{display:none}
 .toast{position:absolute;z-index:6;left:50%;top:12px;transform:translate(-50%,-16px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:max-content;max-width:calc(100% - 28px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:761px){.toast{left:calc(50% + 186px)}}
+.lostmode .pin.picked-pin path{fill:var(--lost)}
+.lostbtn{background:var(--lost)}
 </style>
 </head>
 <body>
@@ -207,13 +241,15 @@ form,#detail,#step1{display:none}
   <div class="aim" id="aim" aria-hidden="true">
     <svg viewBox="-16 -44 32 46"><ellipse cx="0" cy="0" rx="6" ry="2.5" fill="#0005"/><path d="M0 -2C-3-11-13-15-13-25A13 13 0 1 1 13-25C13-15 3-11 0-2Z" fill="#f2a900" stroke="#fff" stroke-width="2.5"/><circle cx="0" cy="-25" r="4.5" fill="#fff"/></svg>
   </div>
+  <button class="lostchip" type="button" id="lostchip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Efterlysningar<b id="c-tappat"></b></button>
   <div class="hint" id="hint">Flytta kartan så att nålen hamnar där du hittade saken</div>
 
   <section class="panel" id="panel">
     <div class="head" id="head">
       <div class="grab" aria-hidden="true"></div>
       <div class="ptop" id="ptop">
-        <h2>Hittat just nu</h2>
+        <button class="link tback" type="button" id="tback">‹ Hittat</button>
+        <h2 id="ptitle">Hittat just nu</h2>
         <span class="count" id="count"></span>
       </div>
     </div>
@@ -221,7 +257,7 @@ form,#detail,#step1{display:none}
     <div class="body" id="body">
       <div id="step1">
         <div class="ftop">
-          <h2>Var hittade du den?</h2>
+          <h2 id="s1title">Var hittade du den?</h2>
           <button class="x" type="button" id="cancel" aria-label="Avbryt">×</button>
         </div>
         <p class="where" id="where">Letar efter din position…</p>
@@ -238,7 +274,7 @@ form,#detail,#step1{display:none}
 
         <label class="drop" for="pic" id="drop">
           <img id="prev" alt="">
-          <span><b>Lägg till bild</b><br>Ta ett foto eller välj ett du har</span>
+          <span><b id="droptitle">Lägg till bild</b><br><span id="dropsub">Ta ett foto eller välj ett du har</span></span>
         </label>
         <input type="file" id="pic" accept="image/*">
 
@@ -254,15 +290,16 @@ form,#detail,#step1{display:none}
       </form>
 
       <div id="detail">
-        <button class="back" type="button" id="back">‹ Alla fynd</button>
+        <button class="back" type="button" id="back">‹ Tillbaka</button>
         <div id="dbody"></div>
       </div>
 
       <div id="browse">
         <button class="btn wide addbig" type="button" id="add2"><span aria-hidden="true">＋</span> Lägg upp ett fynd</button>
+        <button class="btn wide addbig lost" type="button" id="add3">Jag har tappat något</button>
         <div class="filter" id="filter"></div>
         <div class="list" id="list"><div class="empty">Laddar fynd…</div></div>
-        <p class="foot">Försvinner när saken är hämtad, eller efter 3 veckor. Värdesaker anmäls till polisen.</p>
+        <p class="foot">Inlägg försvinner när saken har kommit hem, eller efter 3 veckor. Värdesaker anmäls till polisen.</p>
       </div>
     </div>
   </section>
@@ -303,6 +340,15 @@ window.HITTAT_CONFIG = {
 
   let items = [], sel = null, adding = false, file = null, sak = "Vante", filt = "";
   let picked = null, pickMk = null;   // den valda platsen när man lägger upp
+  let mode = "hittat", tab = "hittat"; // vad man lägger upp / vilken flik som visas
+  const typ = i => i.typ === "tappat" ? "tappat" : "hittat";
+  function km(a, b) {
+    const k = Math.cos(55.45 * Math.PI / 180);
+    return Math.hypot(a.lat - b.lat, (a.lon - b.lon) * k) * 111.2;
+  }
+  // Liknande inlägg av motsatt sort i närheten: hittade vantar nära en efterlyst vante, och tvärtom.
+  const matches = i => items.filter(x => alive(x) && x.id !== i.id && typ(x) !== typ(i) && x.sak === i.sak && km(x, i) < 2.5)
+    .sort((a, b) => km(a, i) - km(b, i)).slice(0, 4);
   const markers = new Map();
   let popup = null;
 
@@ -334,7 +380,7 @@ window.HITTAT_CONFIG = {
     return Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
   }
   const alive = i => i.status !== "hamtad" && new Date(i.skapad).getTime() > Date.now() - DAGAR * 864e5;
-  const visible = () => items.filter(i => alive(i) && (!filt || i.sak === filt)).sort((a, b) => new Date(b.skapad) - new Date(a.skapad));
+  const visible = () => items.filter(i => alive(i) && typ(i) === tab && (!filt || i.sak === filt)).sort((a, b) => new Date(b.skapad) - new Date(a.skapad));
   let tt;
   function toast(t, ms = 3500) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), ms); }
 
@@ -402,7 +448,7 @@ window.HITTAT_CONFIG = {
     const head = $("head"), panel = $("panel");
     let y0 = 0, h0 = 0, moved = false, active = false;
     head.addEventListener("pointerdown", e => {
-      if (!mobile() || adding) return;
+      if (!mobile() || adding || (e.target.closest && e.target.closest(".tback"))) return;
       active = true; moved = false; y0 = e.clientY; h0 = panel.offsetHeight;
       panel.classList.add("drag"); head.setPointerCapture(e.pointerId);
     });
@@ -425,9 +471,21 @@ window.HITTAT_CONFIG = {
   })();
 
   // ---- Rita ----
+  function itemRow(i) {
+    const u = imgUrl(i), t = typ(i);
+    return `<button type="button" class="item${i.id === sel ? " sel" : ""}" data-id="${esc(i.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${PH}</span>`}<span><b>${esc(i.sak)}${t === "tappat" ? `<span class="badge">Efterlyst</span>` : ""}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>${i.text ? `<p>${esc(i.text)}</p>` : ""}</span></button>`;
+  }
   function popHtml(i) {
-    const u = imgUrl(i);
-    return `<div class="pop">${u ? `<img src="${esc(u)}" alt="${esc(i.sak)}">` : ""}<div class="in"><b>${esc(i.sak)}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>${i.text ? `<p>${esc(i.text)}</p>` : ""}<button class="more" type="button" data-more>Är det din? ›</button><div class="opts"><p>Har du hämtat den? Då tar vi bort inlägget från kartan.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, jag har hämtat den</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div></div></div>`;
+    const u = imgUrl(i), t = typ(i), ms = matches(i);
+    const head = t === "tappat"
+      ? `<b>${esc(i.sak)}<span class="badge">Efterlyst</span></b><small>${CLOCK}Tappad · ${upplagd(i.skapad).toLowerCase()} · ${esc(i.ort)}</small>`
+      : `<b>${esc(i.sak)}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>`;
+    const act = t === "tappat"
+      ? `<button class="btn small lostbtn seen" type="button" data-seen="${esc(i.id)}">Jag har hittat den, lägg upp var den ligger</button>
+         <button class="more" type="button" data-more>Är det din efterlysning? ›</button><div class="opts"><p>Har du fått tillbaka den? Då tar vi bort efterlysningen.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, den har kommit hem</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`
+      : `<button class="more" type="button" data-more>Är det din? ›</button><div class="opts"><p>Har du hämtat den? Då tar vi bort inlägget från kartan.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, jag har hämtat den</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`;
+    const mt = ms.length ? `<div class="match"><h3>${t === "tappat" ? `Kanske din? Hittade ${esc(i.sak.toLowerCase())}${ms.length > 1 ? "ar" : ""} i närheten` : `Någon i närheten har efterlyst en ${esc(i.sak.toLowerCase())}`}</h3><div class="list">${ms.map(itemRow).join("")}</div></div>` : "";
+    return `<div class="pop${t === "tappat" ? " lost" : ""}">${u ? `<img src="${esc(u)}" alt="${esc(i.sak)}">` : ""}<div class="in">${head}${i.text ? `<p>${esc(i.text)}</p>` : ""}${act}${mt}</div></div>`;
   }
   function draw() {
     const v = visible(), ids = new Set(v.map(i => i.id));
@@ -437,7 +495,8 @@ window.HITTAT_CONFIG = {
       if (!m) {
         const el = document.createElement("div"), u = imgUrl(i);
         el.className = "mk";
-        el.innerHTML = u ? `<div class="pin photo"><i></i><span><img src="${esc(u)}" alt="" decoding="async"></span></div>` : `<div class="pin">${PIN}</div>`;
+        const lc = typ(i) === "tappat" ? " lost" : "";
+        el.innerHTML = u ? `<div class="pin photo${lc}"><i></i><span><img src="${esc(u)}" alt="" decoding="async"></span></div>` : `<div class="pin${lc}">${PIN}</div>`;
         el.setAttribute("aria-label", i.sak);
         el.addEventListener("click", ev => { ev.stopPropagation(); select(i.id, false); });
         m = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([i.lon, i.lat]).addTo(map);
@@ -445,15 +504,17 @@ window.HITTAT_CONFIG = {
       }
       m.getElement().firstChild.classList.toggle("sel", i.id === sel);
     }
-    const all = items.filter(alive);
+    const live = items.filter(alive), all = live.filter(i => typ(i) === tab);
+    const nH = live.filter(i => typ(i) === "hittat").length, nT = live.length - nH;
+    $("c-tappat").textContent = nT ? String(nT) : "";
+    document.body.classList.toggle("tablost", tab === "tappat");
+    $("ptitle").textContent = tab === "tappat" ? "Efterlysningar" : "Hittat just nu";
     $("count").textContent = all.length ? `${all.length} st` : "";
     const used = new Set(all.map(i => i.sak));
     $("filter").innerHTML = used.size > 1 ? [["", "Alla"], ...SAKER.filter(s => used.has(s)).map(s => [s, s])]
       .map(([v, t]) => `<button type="button" data-f="${esc(v)}" aria-pressed="${v === filt}">${esc(t)}</button>`).join("") : "";
-    $("list").innerHTML = v.length ? v.map(i => {
-      const u = imgUrl(i);
-      return `<button type="button" class="item${i.id === sel ? " sel" : ""}" data-id="${esc(i.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${PH}</span>`}<span><b>${esc(i.sak)}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>${i.text ? `<p>${esc(i.text)}</p>` : ""}</span></button>`;
-    }).join("") : `<div class="empty">Inga fynd ${filt ? "av den sorten " : ""}just nu.</div>`;
+    $("list").innerHTML = v.length ? v.map(itemRow).join("")
+      : `<div class="empty">${tab === "tappat" ? `Inga efterlysningar ${filt ? "av den sorten " : ""}just nu.` : `Inga fynd ${filt ? "av den sorten " : ""}just nu.`}</div>`;
     if (mobile() && !adding && sheet === "half") setSheet("half");
   }
 
@@ -461,6 +522,7 @@ window.HITTAT_CONFIG = {
     const i = items.find(x => x.id === id);
     if (popup) { popup.remove(); popup = null; }
     if (!i) return;
+    if (typ(i) !== tab) { tab = typ(i); filt = ""; }
     sel = id; draw();
     if (mobile()) {
       // På mobilen visas fyndet i arket, och nålen flyttas till den synliga delen av kartan.
@@ -581,7 +643,19 @@ window.HITTAT_CONFIG = {
     }, () => { lastWhere = ""; updWhere(); },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
   }
-  function startAdd() {
+  function startAdd(m, presetSak) {
+    mode = m === "tappat" ? "tappat" : "hittat";
+    if (presetSak) sak = presetSak;
+    const lost = mode === "tappat";
+    document.body.classList.toggle("lostmode", lost);
+    $("s1title").textContent = lost ? "Var tappade du den?" : "Var hittade du den?";
+    $("hint").textContent = lost ? "Flytta kartan till ungefär där du tappade den" : "Flytta kartan så att nålen hamnar där du hittade saken";
+    $("saklab").textContent = lost ? "Vad har du tappat?" : "Vad har du hittat?";
+    $("droptitle").textContent = lost ? "Lägg till bild (om du har)" : "Lägg till bild";
+    $("dropsub").textContent = lost ? "Gärna en bild på saken eller en liknande" : "Ta ett foto eller välj ett du har";
+    $("txt").placeholder = lost ? "t.ex. röd vante med vit stjärna, tappad på väg till skolan" : "t.ex. hängde på staketet vid busshållplatsen";
+    $("pub").textContent = lost ? "Lägg upp efterlysning" : "Lägg upp på kartan";
+    drawChips();
     if (popup) { popup.remove(); popup = null; }
     sel = null; adding = true; picked = null;
     document.body.classList.remove("viewing", "details");
@@ -589,7 +663,8 @@ window.HITTAT_CONFIG = {
     $("add").textContent = "Avbryt";
     $("fmsg").textContent = ""; $("body").scrollTop = 0;
     setSheet("place"); placeAim(); draw();
-    lastWhere = ""; updWhere(); locate();
+    lastWhere = ""; updWhere();
+    if (!presetSak) locate();
   }
   // Steg 1 -> steg 2: lås fast nålen där den står.
   function pickHere() {
@@ -620,7 +695,7 @@ window.HITTAT_CONFIG = {
   function stopAdd() {
     adding = false; file = null; picked = null;
     if (pickMk) { pickMk.remove(); pickMk = null; }
-    document.body.classList.remove("adding", "details");
+    document.body.classList.remove("adding", "details", "lostmode");
     $("add").textContent = "Lägg upp ett fynd";
     $("f").reset(); $("drop").classList.remove("has"); $("prev").removeAttribute("src");
     sak = "Vante"; drawChips(); setSheet("half");
@@ -640,6 +715,7 @@ window.HITTAT_CONFIG = {
       lat: +ll.lat.toFixed(5), lon: +ll.lng.toFixed(5), ort: near(ll.lat, ll.lng),
       status: "kvar", bild: null
     };
+    if (mode === "tappat") it.typ = "tappat";
     try {
       let id;
       if (demo) {
@@ -656,22 +732,47 @@ window.HITTAT_CONFIG = {
           it.bild = name;
         }
         const { data, error } = await sb.from("fynd").insert(it).select().single();
-        if (error) throw error;
+        if (error) {
+          if (/typ/.test(error.message || "")) throw new Error("databasen behöver uppdateras för efterlysningar. Kör SQL-raden från Ville/Claude.");
+          throw error;
+        }
         upsert(data); id = data.id;
       }
+      const wasLost = mode === "tappat";
+      tab = wasLost ? "tappat" : "hittat"; filt = "";
       stopAdd(); draw(); select(id, true);
-      toast("Upplagt! Nu kan ägaren hitta den.");
+      const n = matches(items.find(x => x.id === id) || it).length;
+      toast(wasLost ? (n ? `Efterlysningen är upplagd. ${n} liknande fynd i närheten, kolla nedan!` : "Efterlysningen är upplagd. Håll utkik här!") : (n ? "Upplagt! Någon i närheten har efterlyst något liknande." : "Upplagt! Nu kan ägaren hitta den."), 5000);
     } catch (err) {
       const t = "Det gick inte att lägga upp: " + (err && err.message ? err.message : "okänt fel");
       $("fmsg").textContent = t; toast(t, 6000);
-    } finally { $("pub").disabled = false; $("pub").textContent = "Lägg upp på kartan"; }
+    } finally { $("pub").disabled = false; $("pub").textContent = mode === "tappat" ? "Lägg upp efterlysning" : "Lägg upp på kartan"; }
   });
 
   // ---- Händelser ----
-  $("add").onclick = () => adding ? stopAdd() : startAdd();
+  $("add").onclick = () => adding ? stopAdd() : startAdd("hittat");
   $("cancel").onclick = stopAdd;
   $("cancel2").onclick = stopAdd;
-  $("add2").onclick = startAdd;
+  $("add2").onclick = () => startAdd("hittat");
+  $("add3").onclick = () => startAdd("tappat");
+  // Efterlysningarna ligger "gömda" bakom knappen i hörnet. Ett tryck visar dem och var de är.
+  function showTab(t) {
+    if (popup) { popup.remove(); popup = null; }
+    sel = null; document.body.classList.remove("viewing");
+    tab = t; filt = ""; draw(); setSheet("half");
+    const v = visible();
+    if (t === "tappat" && v.length) {
+      setTimeout(() => {
+        if (v.length === 1) { flyTo(v[0].lon, v[0].lat, 15, visibleCenter()); return; }
+        const b = new maplibregl.LngLatBounds();
+        v.forEach(i => b.extend([i.lon, i.lat]));
+        const m = $("map"), H = m.clientHeight, ph = mobile() ? sheetPx("half") : 0, pw = mobile() ? 0 : $("panel").offsetLeft + $("panel").offsetWidth;
+        map.fitBounds(b, { padding: { top: 70, bottom: ph + 50, left: pw + 50, right: 50 }, maxZoom: 15.5, duration: 800 });
+      }, 60);
+    }
+  }
+  $("lostchip").onclick = () => showTab("tappat");
+  $("tback").onclick = () => showTab("hittat");
   $("pick").onclick = pickHere;
   $("repick").onclick = repick;
   $("gps").onclick = locate;
@@ -688,9 +789,17 @@ window.HITTAT_CONFIG = {
   $("txt").addEventListener("blur", () => { if (mobile() && adding && picked) setSheet("add"); });
   $("sakchips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { sak = b.dataset.s; drawChips(); } });
   $("filter").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filt = b.dataset.f; draw(); } });
-  $("list").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) select(b.dataset.id, true); });
+  document.addEventListener("click", e => { const b = e.target.closest(".item"); if (b && b.dataset.id) select(b.dataset.id, true); });
   document.addEventListener("click", e => {
     const g = e.target.closest("[data-got]"); if (g) { hamtad(g.dataset.got); return; }
+    const sn = e.target.closest("[data-seen]"); if (sn) {
+      const i = items.find(x => x.id === sn.dataset.seen); if (!i) return;
+      sel = null; document.body.classList.remove("viewing"); if (popup) { popup.remove(); popup = null; }
+      startAdd("hittat", i.sak);
+      setTimeout(() => flyTo(i.lon, i.lat, Math.max(map.getZoom(), 16), aimPoint()), 80);
+      toast("Flytta nålen till där den ligger nu.");
+      return;
+    }
     const m = e.target.closest("[data-more]"); if (m) { m.closest(".pop").classList.add("open"); if (mobile() && sel) setSheet("view"); if (mobile()) setTimeout(() => m.closest(".pop").querySelector(".opts").scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); return; }
     const l = e.target.closest("[data-less]"); if (l) l.closest(".pop").classList.remove("open");
   });
