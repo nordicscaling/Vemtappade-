@@ -516,6 +516,16 @@ window.HITTAT_CONFIG = {
       })
       .subscribe();
   }
+  // Räkna besökare live (syns bara på koll.html). Inga personuppgifter: bara ett slumpat id per flik.
+  function presence() {
+    if (demo || !sb.channel) return;
+    try {
+      const ch = sb.channel("besokare", { config: { presence: { key: uid() } } });
+      ch.subscribe(async status => {
+        if (status === "SUBSCRIBED") { try { await ch.track({ t: Date.now(), mobil: mobile() }); } catch (e) {} }
+      });
+    } catch (e) {}
+  }
   function saveDemo() {
     try { localStorage.setItem("vemtappade-demo", JSON.stringify(items)); return true; }
     catch (e) { return false; }
@@ -694,6 +704,7 @@ window.HITTAT_CONFIG = {
   map.once("load", () => { const [x, y] = visibleCenter(), m = $("map"); map.easeTo({ ...START, offset: [x - m.clientWidth / 2, y - m.clientHeight / 2], duration: 0 }); });
   load();
   live();
+  presence();
   if (demo) setTimeout(() => toast("Testläge: det du lägger upp syns bara i din webbläsare tills databasen är inkopplad.", 6000), 800);
   setInterval(() => { if (!adding) load(); }, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !adding) load(); });
