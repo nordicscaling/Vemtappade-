@@ -120,20 +120,23 @@ window.HITTAT_CONFIG = {
     $("peak").textContent = peak ? `Högst: ${peak}` : "";
   }
   const ch = sb.channel("besokare");   // vi lyssnar bara, så du räknas inte själv
-  ch.on("presence", { event: "sync" }, () => {
-    const st = ch.presenceState(), ids = Object.keys(st);
+  function count() {
+    const st = ch.presenceState() || {}, ids = Object.keys(st);
     now = ids.length; peak = Math.max(peak, now);
     let mob = 0;
     for (const k of ids) if ((st[k][0] || {}).mobil) mob++;
     $("online").textContent = fmt(now);
     $("split").textContent = now === 0 ? "inne på sidan just nu" : now === 1 ? (mob ? "inne på sidan just nu, i mobilen" : "inne på sidan just nu, på dator") : `inne på sidan just nu · ${mob} i mobilen, ${now - mob} på dator`;
     sample();
-  });
+  }
+  ch.on("presence", { event: "sync" }, count);
+  ch.on("presence", { event: "join" }, count);
+  ch.on("presence", { event: "leave" }, count);
   ch.subscribe(status => {
     const on = status === "SUBSCRIBED";
     $("dot").classList.toggle("on", on);
     $("state").textContent = on ? "Live" : status === "CHANNEL_ERROR" || status === "TIMED_OUT" ? "Tappade anslutningen, försöker igen…" : "Ansluter…";
-    if (on && !hist.length) sample();
+    if (on) count();
   });
   setInterval(sample, 10000);
   const t0 = new Date();
