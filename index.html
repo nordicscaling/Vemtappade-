@@ -297,6 +297,13 @@ window.HITTAT_CONFIG = {
     if (demo) return it.bild;
     return sb.storage.from("bilder").getPublicUrl(it.bild).data.publicUrl;
   }
+  // Unikt filnamn. crypto.randomUUID finns bara på https-sidor, så vi har en reserv.
+  function uid() {
+    if (window.crypto && crypto.randomUUID) { try { return crypto.randomUUID(); } catch (e) {} }
+    const a = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let k = 0; k < 16; k++) a[k] = Math.random() * 256 | 0;
+    return Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
+  }
   const alive = i => i.status !== "hamtad" && new Date(i.skapad).getTime() > Date.now() - DAGAR * 864e5;
   const visible = () => items.filter(i => alive(i) && (!filt || i.sak === filt)).sort((a, b) => new Date(b.skapad) - new Date(a.skapad));
   let tt;
@@ -558,7 +565,7 @@ window.HITTAT_CONFIG = {
       } else {
         if (file) {
           const blob = await shrink(file, 1400);
-          const name = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`;
+          const name = `${new Date().toISOString().slice(0, 10)}/${uid()}.jpg`;
           const up = await sb.storage.from("bilder").upload(name, blob, { contentType: "image/jpeg" });
           if (up.error) throw up.error;
           it.bild = name;
