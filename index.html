@@ -53,6 +53,7 @@ header{flex:none;position:relative;z-index:5;height:calc(var(--hh) + env(safe-ar
 .chip{background:rgba(255,255,255,.16);padding:4px 11px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 header .btn{margin-left:auto;white-space:nowrap}
 @media(max-width:560px){.chip{display:none}}
+@media(max-width:760px){header .btn{display:none}}
 @media(max-width:400px){.brand{font-size:19px}.brand svg{width:24px;height:24px}header .btn{padding:8px 13px;font-size:15px;min-height:40px}}
 
 /* Karta */
@@ -79,8 +80,10 @@ main{flex:1;position:relative;overflow:hidden}
 }
 
 /* Lägen */
-form,#detail{display:none}
-.adding form{display:block}
+form,#detail,#step1{display:none}
+.adding #step1{display:block}
+.adding.details #step1{display:none}
+.adding.details form{display:block}
 .adding #browse,.adding .ptop,.adding #detail{display:none}
 .viewing #detail{display:block}
 .viewing #browse{display:none}
@@ -89,9 +92,9 @@ form,#detail{display:none}
 /* Mittnål vid uppläggning */
 .aim{position:absolute;z-index:2;left:50%;top:50%;width:40px;height:58px;margin:-56px 0 0 -20px;pointer-events:none;display:none}
 .aim svg{width:100%;height:100%;display:block}
-.adding .aim{display:block}
+.adding:not(.details) .aim{display:block}
 .hint{position:absolute;z-index:2;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:var(--shadow);display:none;white-space:nowrap}
-.adding .hint{display:block}
+.adding:not(.details) .hint{display:block}
 @media(min-width:761px){.aim,.hint{left:calc(50% + 186px)}}
 @media(max-width:760px){.hint{white-space:normal;width:max-content;max-width:calc(100% - 28px);text-align:center;font-size:13px;padding:8px 14px}}
 
@@ -133,6 +136,20 @@ form,#detail{display:none}
 #txt{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);color:var(--ink)}
 #txt:focus{border-color:var(--deep);outline:none}
 .msg{margin:10px 0 0;font-size:14px;color:var(--red);min-height:1.2em}
+.msg:empty{display:none}
+.btn.wide2{width:100%;margin-top:8px;min-height:46px}
+#pick{margin-top:14px}
+.picked{display:flex;align-items:center;gap:12px;background:#fff6dc;border:1.5px solid #f2d27a;border-radius:14px;padding:10px 12px;margin-top:2px}
+.picked svg{width:24px;height:34px;flex:none}
+.picked div{flex:1}
+.picked b{display:block;font-size:16px}
+.picked small{color:var(--mut);font-size:13px}
+.link{border:0;background:none;color:var(--deep);font-weight:600;font-size:15px;padding:8px 4px;cursor:pointer}
+.addbig{margin:4px 0 2px;font-size:17px}
+.addbig span{font-weight:700;margin-right:2px}
+@keyframes pindrop{0%{transform:translateY(-26px) scale(1.15)}60%{transform:translateY(2px) scale(.96)}100%{transform:none}}
+.pin.picked-pin{animation:pindrop .35s ease-out}
+.pin.picked-pin path{fill:var(--amber)}
 
 /* Detaljvy (mobil) och popup (dator) */
 .back{border:0;background:none;color:var(--deep);font-weight:600;font-size:15px;padding:4px 0 10px;cursor:pointer}
@@ -202,13 +219,22 @@ form,#detail{display:none}
     </div>
 
     <div class="body" id="body">
-      <form id="f" novalidate>
+      <div id="step1">
         <div class="ftop">
-          <h2>Nytt fynd</h2>
+          <h2>Var hittade du den?</h2>
           <button class="x" type="button" id="cancel" aria-label="Avbryt">×</button>
         </div>
         <p class="where" id="where">Letar efter din position…</p>
         <button class="btn ghost small" type="button" id="gps">Hoppa till min position</button>
+        <button class="btn wide" type="button" id="pick">Välj den här platsen</button>
+      </div>
+
+      <form id="f" novalidate>
+        <div class="picked">
+          <svg viewBox="-15 -42 30 46" aria-hidden="true"><path d="M0 0C-3-10-13-14-13-24A13 13 0 1 1 13-24C13-14 3-10 0 0Z" fill="#f2a900" stroke="#fff" stroke-width="2.5"/><circle cx="0" cy="-24" r="4.5" fill="#fff"/></svg>
+          <div><b>Plats vald</b><small id="pickedtxt"></small></div>
+          <button class="link" type="button" id="repick">Ändra</button>
+        </div>
 
         <label class="drop" for="pic" id="drop">
           <img id="prev" alt="">
@@ -223,6 +249,7 @@ form,#detail{display:none}
         <input type="text" id="txt" maxlength="120" enterkeyhint="done" placeholder="t.ex. hängde på staketet vid busshållplatsen">
 
         <button class="btn wide" type="submit" id="pub">Lägg upp på kartan</button>
+        <button class="btn ghost wide2" type="button" id="cancel2">Avbryt</button>
         <p class="msg" id="fmsg" role="alert"></p>
       </form>
 
@@ -232,6 +259,7 @@ form,#detail{display:none}
       </div>
 
       <div id="browse">
+        <button class="btn wide addbig" type="button" id="add2"><span aria-hidden="true">＋</span> Lägg upp ett fynd</button>
         <div class="filter" id="filter"></div>
         <div class="list" id="list"><div class="empty">Laddar fynd…</div></div>
         <p class="foot">Försvinner när saken är hämtad, eller efter 3 veckor. Värdesaker anmäls till polisen.</p>
@@ -274,6 +302,7 @@ window.HITTAT_CONFIG = {
   const PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>';
 
   let items = [], sel = null, adding = false, file = null, sak = "Vante", filt = "";
+  let picked = null, pickMk = null;   // den valda platsen när man lägger upp
   const markers = new Map();
   let popup = null;
 
@@ -333,6 +362,7 @@ window.HITTAT_CONFIG = {
     if (s === "peek") return peekH();
     if (s === "full" || s === "type") return Math.round(H * 0.88);
     if (s === "add") return Math.round(H * 0.6);
+    if (s === "place") return Math.min(Math.round(H * 0.5), $("head").offsetHeight + $("step1").scrollHeight + 24);
     if (s === "view") return Math.min(Math.round(H * 0.7), $("head").offsetHeight + $("detail").scrollHeight + 24);
     // "half": så stor som innehållet behöver, högst 45 % av skärmen
     const need = $("head").offsetHeight + $("browse").scrollHeight + 20;
@@ -352,11 +382,11 @@ window.HITTAT_CONFIG = {
   function placeAim() {
     const a = $("aim");
     if (!mobile()) { a.style.top = ""; return; }
-    const [, y] = visibleCenter("add");
+    const [, y] = visibleCenter("place");
     a.style.top = Math.max(64, y + 28) + "px";
   }
   function aimPoint() {
-    if (adding) {
+    if (adding && !picked) {
       const m = $("map").getBoundingClientRect(), r = $("aim").getBoundingClientRect();
       if (r.height) return [r.left + r.width / 2 - m.left, r.bottom - 2 - m.top];
     }
@@ -468,6 +498,24 @@ window.HITTAT_CONFIG = {
     items = data; draw();
     if (sel && !markers.has(sel)) closeView();
   }
+  // Live: nya fynd dyker upp och hämtade fynd försvinner direkt hos alla, utan att ladda om.
+  function upsert(row) {
+    const k = items.findIndex(x => x.id === row.id);
+    if (k >= 0) items[k] = row; else items.push(row);
+  }
+  function gone(id) {
+    if (sel === id) { closeView(); toast("Den här har just hämtats av ägaren."); }
+  }
+  function live() {
+    if (demo || !sb.channel) return;
+    sb.channel("fynd-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "fynd" }, p => {
+        if (p.eventType === "DELETE") { const id = p.old && p.old.id; items = items.filter(x => x.id !== id); gone(id); }
+        else if (p.new && p.new.id) { upsert(p.new); if (p.new.status === "hamtad") gone(p.new.id); }
+        draw();
+      })
+      .subscribe();
+  }
   function saveDemo() {
     try { localStorage.setItem("vemtappade-demo", JSON.stringify(items)); return true; }
     catch (e) { return false; }
@@ -506,7 +554,7 @@ window.HITTAT_CONFIG = {
   // ---- Lägga upp ----
   let lastWhere = "";
   function updWhere() {
-    if (!adding) return;
+    if (!adding || picked) return;
     const ll = map.unproject(aimPoint());
     const t = inKommun(ll.lat, ll.lng)
       ? `Nålen står nära <b>${esc(near(ll.lat, ll.lng))}</b>. Flytta kartan om den ska stå någon annanstans.`
@@ -525,17 +573,44 @@ window.HITTAT_CONFIG = {
   }
   function startAdd() {
     if (popup) { popup.remove(); popup = null; }
-    sel = null; adding = true;
-    document.body.classList.remove("viewing");
+    sel = null; adding = true; picked = null;
+    document.body.classList.remove("viewing", "details");
     document.body.classList.add("adding");
     $("add").textContent = "Avbryt";
     $("fmsg").textContent = ""; $("body").scrollTop = 0;
-    setSheet("add"); placeAim(); draw();
+    setSheet("place"); placeAim(); draw();
     lastWhere = ""; updWhere(); locate();
   }
+  // Steg 1 -> steg 2: lås fast nålen där den står.
+  function pickHere() {
+    const ll = map.unproject(aimPoint());
+    if (!inKommun(ll.lat, ll.lng)) { toast("Flytta kartan så att nålen står i Vellinge kommun."); return; }
+    picked = [ll.lat, ll.lng];
+    const el = document.createElement("div");
+    el.innerHTML = `<div class="pin picked-pin">${PIN}</div>`;
+    pickMk = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([ll.lng, ll.lat]).addTo(map);
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+    $("pickedtxt").textContent = "Nära " + near(ll.lat, ll.lng);
+    document.body.classList.add("details");
+    $("body").scrollTop = 0;
+    setSheet("add");
+    // Flytta kartan så att den låsta nålen syns ovanför formuläret.
+    setTimeout(() => flyTo(ll.lng, ll.lat, Math.max(map.getZoom(), 16), visibleCenter("add").map((v, k) => k ? v + 22 : v)), 60);
+  }
+  // Tillbaka till steg 1, med nålen där den var.
+  function repick() {
+    const p = picked;
+    if (pickMk) { pickMk.remove(); pickMk = null; }
+    picked = null;
+    document.body.classList.remove("details");
+    setSheet("place"); placeAim();
+    if (p) setTimeout(() => flyTo(p[1], p[0], map.getZoom(), aimPoint()), 60);
+    lastWhere = ""; updWhere();
+  }
   function stopAdd() {
-    adding = false; file = null;
-    document.body.classList.remove("adding");
+    adding = false; file = null; picked = null;
+    if (pickMk) { pickMk.remove(); pickMk = null; }
+    document.body.classList.remove("adding", "details");
     $("add").textContent = "Lägg upp ett fynd";
     $("f").reset(); $("drop").classList.remove("has"); $("prev").removeAttribute("src");
     sak = "Vante"; drawChips(); setSheet("half");
@@ -547,8 +622,8 @@ window.HITTAT_CONFIG = {
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
     if (document.activeElement) document.activeElement.blur();
-    const ll = map.unproject(aimPoint());
-    if (!inKommun(ll.lat, ll.lng)) { $("fmsg").textContent = "Nålen står utanför Vellinge kommun. Flytta kartan först."; toast("Flytta kartan så att nålen står i Vellinge kommun."); return; }
+    if (!picked) { repick(); return; }
+    const ll = { lat: picked[0], lng: picked[1] };
     $("pub").disabled = true; $("pub").textContent = "Lägger upp…"; $("fmsg").textContent = "";
     const it = {
       sak, text: $("txt").value.trim().slice(0, 120),
@@ -572,7 +647,7 @@ window.HITTAT_CONFIG = {
         }
         const { data, error } = await sb.from("fynd").insert(it).select().single();
         if (error) throw error;
-        items.push(data); id = data.id;
+        upsert(data); id = data.id;
       }
       stopAdd(); draw(); select(id, true);
       toast("Upplagt! Nu kan ägaren hitta den.");
@@ -585,6 +660,10 @@ window.HITTAT_CONFIG = {
   // ---- Händelser ----
   $("add").onclick = () => adding ? stopAdd() : startAdd();
   $("cancel").onclick = stopAdd;
+  $("cancel2").onclick = stopAdd;
+  $("add2").onclick = startAdd;
+  $("pick").onclick = pickHere;
+  $("repick").onclick = repick;
   $("gps").onclick = locate;
   $("back").onclick = closeView;
   $("pic").onchange = () => {
@@ -596,7 +675,7 @@ window.HITTAT_CONFIG = {
   $("drop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("pic").click(); } });
   // När tangentbordet öppnas på mobilen: dra upp arket så att fältet syns.
   $("txt").addEventListener("focus", () => { if (mobile()) { setSheet("type"); setTimeout(() => $("txt").scrollIntoView({ block: "center", behavior: "smooth" }), 300); } });
-  $("txt").addEventListener("blur", () => { if (mobile() && adding) setSheet("add"); });
+  $("txt").addEventListener("blur", () => { if (mobile() && adding && picked) setSheet("add"); });
   $("sakchips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { sak = b.dataset.s; drawChips(); } });
   $("filter").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filt = b.dataset.f; draw(); } });
   $("list").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) select(b.dataset.id, true); });
@@ -608,14 +687,15 @@ window.HITTAT_CONFIG = {
   map.on("click", () => { if (mobile() && !adding && sel) closeView(); });
   map.on("move", () => { if (adding) updWhere(); });
   let rz;
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { setSheet(adding ? "add" : sel && mobile() ? "view" : sheet === "view" ? "half" : sheet); placeAim(); }, 120); });
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { setSheet(adding ? (picked ? "add" : "place") : sel && mobile() ? "view" : sheet === "view" ? "half" : sheet); placeAim(); }, 120); });
 
   drawChips();
   setSheet("half");
   map.once("load", () => { const [x, y] = visibleCenter(), m = $("map"); map.easeTo({ ...START, offset: [x - m.clientWidth / 2, y - m.clientHeight / 2], duration: 0 }); });
   load();
+  live();
   if (demo) setTimeout(() => toast("Testläge: det du lägger upp syns bara i din webbläsare tills databasen är inkopplad.", 6000), 800);
-  setInterval(() => { if (!adding) load(); }, 60000);
+  setInterval(() => { if (!adding) load(); }, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !adding) load(); });
 })();
 </script>
