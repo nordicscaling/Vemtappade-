@@ -482,8 +482,8 @@ window.HITTAT_CONFIG = {
       : `<b>${esc(i.sak)}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>`;
     const act = t === "tappat"
       ? `<button class="btn small lostbtn seen" type="button" data-seen="${esc(i.id)}">Jag har hittat den, lägg upp var den ligger</button>
-         <button class="more" type="button" data-more>Är det din efterlysning? ›</button><div class="opts"><p>Har du fått tillbaka den? Då tar vi bort efterlysningen.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, den har kommit hem</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`
-      : `<button class="more" type="button" data-more>Är det din? ›</button><div class="opts"><p>Har du hämtat den? Då tar vi bort inlägget från kartan.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, jag har hämtat den</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`;
+         <button class="more" type="button" data-more>Är det din efterlysning? ›</button><div class="opts"><p>Bara du som efterlyste den ska trycka här. Då tas efterlysningen bort för alla.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, den har kommit hem</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`
+      : `<button class="more" type="button" data-more>Är det din? ›</button><div class="opts"><p>Tryck bara här om du har saken i handen. Då tas inlägget bort från kartan för alla.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, jag har hämtat den</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`;
     const mt = ms.length ? `<div class="match"><h3>${t === "tappat" ? `Kanske din? Hittade ${esc(i.sak.toLowerCase())}${ms.length > 1 ? "ar" : ""} i närheten` : `Någon i närheten har efterlyst en ${esc(i.sak.toLowerCase())}`}</h3><div class="list">${ms.map(itemRow).join("")}</div></div>` : "";
     return `<div class="pop${t === "tappat" ? " lost" : ""}">${u ? `<img src="${esc(u)}" alt="${esc(i.sak)}">` : ""}<div class="in">${head}${i.text ? `<p>${esc(i.text)}</p>` : ""}${act}${mt}</div></div>`;
   }
@@ -598,7 +598,7 @@ window.HITTAT_CONFIG = {
     i.status = "hamtad"; closeView();
     if (demo) { saveDemo(); toast("Härligt! Inlägget är borttaget."); return; }
     const { error } = await sb.from("fynd").update({ status: "hamtad", hamtad_tid: new Date().toISOString() }).eq("id", id);
-    if (error) { i.status = "kvar"; draw(); toast("Kunde inte spara. Försök igen."); }
+    if (error) { i.status = "kvar"; draw(); toast(error.message && /Vänta/.test(error.message) ? error.message : "Kunde inte spara. Försök igen.", 6000); }
     else toast("Härligt! Inlägget är borttaget.");
   }
 
