@@ -52,6 +52,7 @@ h2{font-size:20px;margin:26px 0 10px}
 .tag.hamtad{background:#e8f6ee;color:var(--green)}
 .empty{background:var(--card);border-radius:14px;padding:14px;color:var(--mut);font-size:14px}
 .note{color:var(--mut);font-size:13px;margin-top:22px}
+.tag.dold{background:#2b2b2b;color:#fff}
 .err{background:#fff1ef;color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;display:none}
 </style>
 </head>
@@ -81,6 +82,10 @@ h2{font-size:20px;margin:26px 0 10px}
     <div class="stat"><b id="s-total">–</b><span>upplagda totalt</span></div>
     <div class="stat"><b id="s-rate">–</b><span>har hittat hem</span></div>
   </div>
+
+  <h2>Rapporterade</h2>
+  <div class="list" id="reps"><div class="empty">Laddar…</div></div>
+  <p class="note" style="margin-top:8px">Ett inlägg döljs automatiskt när två olika personer har rapporterat det. Vill du visa det igen: Supabase → Table Editor → fynd → sätt <b>dold</b> till false. Vill du ta bort det helt: radera raden där.</p>
 
   <h2>Senaste fynden</h2>
   <div class="list" id="list"><div class="empty">Laddar…</div></div>
@@ -161,8 +166,8 @@ window.HITTAT_CONFIG = {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const lim = Date.now() - DAGAR * 864e5;
     const isLost = r => r.typ === "tappat";
-    const onMap = data.filter(r => !isLost(r) && r.status === "kvar" && new Date(r.skapad).getTime() > lim).length;
-    const lostNow = data.filter(r => isLost(r) && r.status === "kvar" && new Date(r.skapad).getTime() > lim).length;
+    const onMap = data.filter(r => !r.dold && !isLost(r) && r.status === "kvar" && new Date(r.skapad).getTime() > lim).length;
+    const lostNow = data.filter(r => !r.dold && isLost(r) && r.status === "kvar" && new Date(r.skapad).getTime() > lim).length;
     const got = data.filter(r => r.status === "hamtad");
     const gotToday = got.filter(r => r.hamtad_tid && new Date(r.hamtad_tid) >= today).length;
     const upToday = data.filter(r => new Date(r.skapad) >= today).length;
@@ -175,12 +180,19 @@ window.HITTAT_CONFIG = {
     $("s-rate").textContent = data.length ? Math.round(got.length / data.length * 100) + " %" : "–";
     $("list").innerHTML = data.length ? data.slice(0, 15).map(r => {
       const u = img(r), old = r.status === "kvar" && new Date(r.skapad).getTime() <= lim;
-      const tag = r.status === "hamtad" ? `<span class="tag hamtad">${isLost(r) ? "Kom hem" : "Hämtad"}</span>` : old ? `<span class="tag">Utgången</span>` : isLost(r) ? `<span class="tag lost">Efterlyst</span>` : `<span class="tag kvar">På kartan</span>`;
+      const tag = r.dold ? `<span class="tag dold">Dold</span>` : r.status === "hamtad" ? `<span class="tag hamtad">${isLost(r) ? "Kom hem" : "Hämtad"}</span>` : old ? `<span class="tag">Utgången</span>` : isLost(r) ? `<span class="tag lost">Efterlyst</span>` : `<span class="tag kvar">På kartan</span>`;
       return `<div class="row">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ph"></span>`}<div><b>${esc(r.sak)} · ${esc(r.ort)}</b><small>${ago(r.skapad)}${r.text ? " · " + esc(r.text) : ""}</small></div>${tag}</div>`;
     }).join("") : `<div class="empty">Inga fynd än.</div>`;
   }
-  load();
-  sb.channel("koll-fynd").on("postgres_changes", { event: "*", schema: "public", table: "fynd" }, () => load()).subscribe();
+  async function loadReps() {
+    let data, error;
+    try { ({ data, error } = await sb.rpc("koll_rapporterade")); } catch (e) { error = e; }
+    if (error) { $("reps").innerHTML = `<div class="empty">Rapporter är inte påslagna än. Kör den senaste SQL-koden i Supabase.</div>`; return; }
+    $("reps").innerHTML = data.length ? data.map(r => `<div class="row"><span class="ph"></span><div><b>${esc(r.sak)} · ${esc(r.ort)}</b><small>${r.antal} rapport${r.antal > 1 ? "er" : ""}${r.orsaker ? " · " + esc(r.orsaker) : ""} · senast ${ago(r.senast)}</small><small>${esc(r.text || "")}</small></div>${r.dold ? `<span class="tag dold">Dold</span>` : `<span class="tag">Synlig</span>`}</div>`).join("") : `<div class="empty">Inga rapporter. Skönt!</div>`;
+  }
+  load(); loadReps();
+  setInterval(loadReps, 60000);
+  sb.channel("koll-fynd").on("postgres_changes", { event: "*", schema: "public", table: "fynd" }, () => { load(); loadReps(); }).subscribe();
   setInterval(load, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 })();
