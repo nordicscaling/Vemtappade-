@@ -10,6 +10,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vem tappade?">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230a5f7a%22/%3E%3Cpath%20d%3D%22M16%2028C14%2022%208%2019%208%2013a8%208%200%200%201%2016%200c0%206-6%209-8%2015z%22%20fill%3D%22%23d7352b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vemtappade.se/">
+<meta property="og:title" content="Vem tappade? · Hittat och tappat i Vellinge">
+<meta property="og:description" content="Hittat en vante, nycklar eller ett gosedjur? Sätt ut en nål på kartan där det ligger, så hittar ägaren tillbaka.">
+<meta property="og:image" content="https://vemtappade.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -223,6 +234,48 @@ form,#detail,#step1{display:none}
 @media(min-width:761px){.toast{left:calc(50% + 186px)}}
 .lostmode .pin.picked-pin path{fill:var(--lost)}
 .lostbtn{background:var(--lost)}
+
+/* Var är saken nu? */
+#nowbox{margin-top:2px}
+.lostmode #nowbox{display:none}
+#hosbox{display:none;margin-top:4px}
+#nowbox.lamnad #hosbox{display:block}
+#hos{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);color:var(--ink)}
+#hos:focus{border-color:var(--deep);outline:none}
+.tip{font-size:13px;color:var(--mut);margin:6px 0 0}
+.warn{display:none;background:#fff6dc;border:1.5px solid #f2d27a;border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+#nowbox.varde .warn{display:block}
+
+/* I detaljvyn */
+.hos,.approx{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:9px 12px;font-size:14px;margin:0 0 10px}
+.hos svg,.approx svg{width:16px;height:16px;flex:none;margin-top:2px}
+.approx{color:var(--mut)}
+.tools{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.tool svg{width:15px;height:15px}
+.tool.rep{color:var(--mut);margin-left:auto}
+.repbox{display:none;margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 12px}
+.repbox p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.repbox .row{display:flex;flex-wrap:wrap;gap:6px}
+.pop.reporting .repbox{display:block}
+.pop img{cursor:zoom-in}
+
+/* Ungefärlig plats på kartan */
+.pin.approx::before{content:"";position:absolute;left:50%;bottom:-14px;width:64px;height:28px;margin-left:-32px;border:2px dashed rgba(215,53,43,.55);border-radius:50%;background:rgba(215,53,43,.08)}
+.pin.approx{position:relative}
+
+/* Intro första gången */
+.intro{background:#eef6f9;border:1.5px solid #cfe3ea;border-radius:14px;padding:12px 14px;margin:10px 0 0}
+.intro b{display:block;font-size:15px}
+.intro p{margin:4px 0 2px;font-size:14px;color:var(--ink)}
+.intro .link{padding:6px 0}
+
+/* Helskärmsbild */
+.viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+.viewer[hidden]{display:none}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.viewer .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.15);color:#fff}
+.hos b{display:inline;font-size:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -281,6 +334,20 @@ form,#detail,#step1{display:none}
         <p class="lab" id="saklab">Vad har du hittat?</p>
         <div class="chips" id="sakchips" role="radiogroup" aria-labelledby="saklab"></div>
 
+        <div id="nowbox">
+          <p class="lab" id="nowlab">Var är saken nu?</p>
+          <div class="chips" id="nowchips" role="radiogroup" aria-labelledby="nowlab">
+            <button type="button" role="radio" data-now="kvar" aria-checked="true">Ligger kvar där</button>
+            <button type="button" role="radio" data-now="lamnad" aria-checked="false">Jag tog med den</button>
+          </div>
+          <div id="hosbox">
+            <label for="hos">Var kan ägaren hämta den?</label>
+            <input type="text" id="hos" maxlength="80" enterkeyhint="next" placeholder="t.ex. ICA Höllviken, kassan">
+            <p class="tip">Skriv ett ställe dit man kan gå, som en butik eller polisen. Inte din hemadress.</p>
+          </div>
+          <p class="warn" id="valwarn"><b>Värdesak.</b> Platsen visas bara ungefär (inom ca 300 m) så att ingen annan kan gå dit och ta den. Ta gärna med den och lämna den hos polisen eller i en butik.</p>
+        </div>
+
         <label for="txt">Kort beskrivning</label>
         <input type="text" id="txt" maxlength="120" enterkeyhint="done" placeholder="t.ex. hängde på staketet vid busshållplatsen">
 
@@ -295,6 +362,11 @@ form,#detail,#step1{display:none}
       </div>
 
       <div id="browse">
+        <div class="intro" id="intro" hidden>
+          <b>Så funkar det</b>
+          <p>Hittat något? Sätt ut en nål där du hittade det. Tappat något? Kolla kartan, eller tryck på Efterlysningar uppe i hörnet. Värdesaker visas bara med ungefärlig plats.</p>
+          <button class="link" type="button" id="introok">Okej, fattar</button>
+        </div>
         <button class="btn wide addbig" type="button" id="add2"><span aria-hidden="true">＋</span> Lägg upp ett fynd</button>
         <button class="btn wide addbig lost" type="button" id="add3">Jag har tappat något</button>
         <div class="filter" id="filter"></div>
@@ -305,6 +377,7 @@ form,#detail,#step1{display:none}
   </section>
 
   <div class="toast" id="toast" role="status"></div>
+  <div class="viewer" id="viewer" hidden><img id="vimg" alt=""><button class="x" type="button" aria-label="Stäng bild">×</button></div>
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
@@ -321,7 +394,13 @@ window.HITTAT_CONFIG = {
 
   // ---- Inställningar ----
   const SAKER = ["Vante", "Mössa", "Halsduk", "Nycklar", "Gosedjur", "Mobil", "Plånbok", "Glasögon", "Cykel", "Leksak", "Väska", "Annat"];
-  const DAGAR = 21;                                   // inlägg försvinner efter så här många dagar
+  const DAGAR = 21;
+  // Värdesaker visas bara med ungefärlig plats, så att ingen annan kan gå dit och ta dem.
+  const VARDE = new Set(["Nycklar", "Mobil", "Plånbok", "Glasögon", "Cykel", "Väska"]);
+  const PINICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s-5-4.6-5-8.5a5 5 0 0 1 10 0C13 10.4 8 15 8 15z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/></svg>';
+  const RINGICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>';
+  const SHAREICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 5l3-3 3 3M3 9v4h10V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const FLAGICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.6 3 1.6 3h-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';                                   // inlägg försvinner efter så här många dagar
   const KOMMUN = { s: 55.33, w: 12.76, n: 55.57, e: 13.25 };  // ungefärlig ruta runt Vellinge kommun
   const START = { center: [12.93, 55.42], zoom: 11.6 };
   const ORTER = [["Falsterbo", 55.3983, 12.8297], ["Skanör", 55.4147, 12.8498], ["Ljunghusen", 55.3917, 12.9217],
@@ -340,7 +419,7 @@ window.HITTAT_CONFIG = {
 
   let items = [], sel = null, adding = false, file = null, sak = "Vante", filt = "";
   let picked = null, pickMk = null;   // den valda platsen när man lägger upp
-  let mode = "hittat", tab = "hittat"; // vad man lägger upp / vilken flik som visas
+  let mode = "hittat", tab = "hittat", nowSel = "kvar"; // vad man lägger upp / vilken flik som visas
   const typ = i => i.typ === "tappat" ? "tappat" : "hittat";
   function km(a, b) {
     const k = Math.cos(55.45 * Math.PI / 180);
@@ -379,7 +458,7 @@ window.HITTAT_CONFIG = {
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let k = 0; k < 16; k++) a[k] = Math.random() * 256 | 0;
     return Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
   }
-  const alive = i => i.status !== "hamtad" && new Date(i.skapad).getTime() > Date.now() - DAGAR * 864e5;
+  const alive = i => !i.dold && i.status !== "hamtad" && new Date(i.skapad).getTime() > Date.now() - DAGAR * 864e5;
   const visible = () => items.filter(i => alive(i) && typ(i) === tab && (!filt || i.sak === filt)).sort((a, b) => new Date(b.skapad) - new Date(a.skapad));
   let tt;
   function toast(t, ms = 3500) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), ms); }
@@ -475,6 +554,7 @@ window.HITTAT_CONFIG = {
     const u = imgUrl(i), t = typ(i);
     return `<button type="button" class="item${i.id === sel ? " sel" : ""}" data-id="${esc(i.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${PH}</span>`}<span><b>${esc(i.sak)}${t === "tappat" ? `<span class="badge">Efterlyst</span>` : ""}</b><small>${CLOCK}${upplagd(i.skapad)} · ${esc(i.ort)}</small>${i.text ? `<p>${esc(i.text)}</p>` : ""}</span></button>`;
   }
+  function reported() { try { return JSON.parse(localStorage.getItem("vt-rapporterade") || "[]"); } catch (e) { return []; } }
   function popHtml(i) {
     const u = imgUrl(i), t = typ(i), ms = matches(i);
     const head = t === "tappat"
@@ -485,7 +565,12 @@ window.HITTAT_CONFIG = {
          <button class="more" type="button" data-more>Är det din efterlysning? ›</button><div class="opts"><p>Bara du som efterlyste den ska trycka här. Då tas efterlysningen bort för alla.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, den har kommit hem</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`
       : `<button class="more" type="button" data-more>Är det din? ›</button><div class="opts"><p>Tryck bara här om du har saken i handen. Då tas inlägget bort från kartan för alla.</p><div class="row"><button class="btn small" type="button" data-got="${esc(i.id)}">Ja, jag har hämtat den</button><button class="btn ghost small" type="button" data-less>Nej</button></div></div>`;
     const mt = ms.length ? `<div class="match"><h3>${t === "tappat" ? `Kanske din? Hittade ${esc(i.sak.toLowerCase())}${ms.length > 1 ? "ar" : ""} i närheten` : `Någon i närheten har efterlyst en ${esc(i.sak.toLowerCase())}`}</h3><div class="list">${ms.map(itemRow).join("")}</div></div>` : "";
-    return `<div class="pop${t === "tappat" ? " lost" : ""}">${u ? `<img src="${esc(u)}" alt="${esc(i.sak)}">` : ""}<div class="in">${head}${i.text ? `<p>${esc(i.text)}</p>` : ""}${act}${mt}</div></div>`;
+    const where = (i.var_ar === "lamnad" && i.lamnad_hos ? `<p class="hos">${PINICON}<span>Finns hos: <b>${esc(i.lamnad_hos)}</b></span></p>` : "")
+      + (i.ungefar ? `<p class="approx">${RINGICON}<span>Ungefärlig plats, inom ca 300 m. Värdesaker visas inte exakt.</span></p>` : "");
+    const rep = reported().includes(i.id);
+    const tools = `<div class="tools"><button class="tool" type="button" data-share="${esc(i.id)}">${SHAREICON}Dela</button><button class="tool rep" type="button" data-report="${esc(i.id)}"${rep ? " disabled" : ""}>${FLAGICON}${rep ? "Rapporterad" : "Rapportera"}</button></div>
+      <div class="repbox"><p>Vad är fel med inlägget?</p><div class="row">${["Olämpligt", "Skräp eller reklam", "Stämmer inte"].map(o => `<button class="btn ghost small" type="button" data-repwhy="${esc(o)}" data-repid="${esc(i.id)}">${o}</button>`).join("")}</div></div>`;
+    return `<div class="pop${t === "tappat" ? " lost" : ""}">${u ? `<img src="${esc(u)}" alt="${esc(i.sak)}">` : ""}<div class="in">${head}${i.text ? `<p>${esc(i.text)}</p>` : ""}${where}${act}${mt}${tools}</div></div>`;
   }
   function draw() {
     const v = visible(), ids = new Set(v.map(i => i.id));
@@ -495,7 +580,7 @@ window.HITTAT_CONFIG = {
       if (!m) {
         const el = document.createElement("div"), u = imgUrl(i);
         el.className = "mk";
-        const lc = typ(i) === "tappat" ? " lost" : "";
+        const lc = (typ(i) === "tappat" ? " lost" : "") + (i.ungefar ? " approx" : "");
         el.innerHTML = u ? `<div class="pin photo${lc}"><i></i><span><img src="${esc(u)}" alt="" decoding="async"></span></div>` : `<div class="pin${lc}">${PIN}</div>`;
         el.setAttribute("aria-label", i.sak);
         el.addEventListener("click", ev => { ev.stopPropagation(); select(i.id, false); });
@@ -552,12 +637,13 @@ window.HITTAT_CONFIG = {
   async function load() {
     if (demo) {
       try { items = JSON.parse(localStorage.getItem("vemtappade-demo") || "[]"); } catch (e) { items = []; }
-      draw(); return;
+      draw(); openFromHash(); return;
     }
     const since = new Date(Date.now() - DAGAR * 864e5).toISOString();
     const { data, error } = await sb.from("fynd").select("*").eq("status", "kvar").gte("skapad", since).order("skapad", { ascending: false }).limit(500);
     if (error) { toast("Kunde inte hämta fynden just nu. Försök ladda om sidan."); return; }
-    items = data; draw();
+    const first = !items.length; items = data; draw();
+    if (first) openFromHash();
     if (sel && !markers.has(sel)) closeView();
   }
   // Live: nya fynd dyker upp och hämtade fynd försvinner direkt hos alla, utan att ladda om.
@@ -588,6 +674,33 @@ window.HITTAT_CONFIG = {
       });
     } catch (e) {}
   }
+  // Dela ett fynd: länken öppnar sidan med just det fyndet valt.
+  async function share(id) {
+    const i = items.find(x => x.id === id); if (!i) return;
+    const url = location.origin + location.pathname + "#f-" + id;
+    const text = `${typ(i) === "tappat" ? "Efterlyst" : "Hittad"}: ${i.sak.toLowerCase()} nära ${i.ort}. Känner du igen den?`;
+    if (navigator.share) { try { await navigator.share({ title: "Vem tappade?", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(text + " " + url); toast("Länken är kopierad. Klistra in den var du vill."); }
+    catch (e) { toast(url, 8000); }
+  }
+  async function report(id, why) {
+    const list = reported();
+    if (list.includes(id)) return;
+    try {
+      if (!demo) { const { error } = await sb.from("rapporter").insert({ fynd_id: id, orsak: why }); if (error) throw error; }
+      list.push(id); try { localStorage.setItem("vt-rapporterade", JSON.stringify(list.slice(-200))); } catch (e) {}
+      toast("Tack! Inlägget är rapporterat och vi tittar på det.");
+      const i = items.find(x => x.id === id); if (i && sel === id) select(id, false);
+    } catch (err) { toast(err && err.message && /rapporterat/.test(err.message) ? err.message : "Kunde inte rapportera just nu. Försök igen.", 5000); }
+  }
+  function openFromHash() {
+    const m = /^#f-([\w-]+)$/.exec(location.hash || "");
+    if (!m) return;
+    const i = items.find(x => x.id === m[1]);
+    if (i && alive(i)) { select(i.id, true); history.replaceState(null, "", location.pathname); }
+    else if (items.length || demo) { toast("Det här inlägget finns inte längre. Saken har kanske redan kommit hem."); history.replaceState(null, "", location.pathname); }
+  }
+  addEventListener("hashchange", openFromHash);
   function saveDemo() {
     try { localStorage.setItem("vemtappade-demo", JSON.stringify(items)); return true; }
     catch (e) { return false; }
@@ -655,7 +768,8 @@ window.HITTAT_CONFIG = {
     $("dropsub").textContent = lost ? "Gärna en bild på saken eller en liknande" : "Ta ett foto eller välj ett du har";
     $("txt").placeholder = lost ? "t.ex. röd vante med vit stjärna, tappad på väg till skolan" : "t.ex. hängde på staketet vid busshållplatsen";
     $("pub").textContent = lost ? "Lägg upp efterlysning" : "Lägg upp på kartan";
-    drawChips();
+    $("hos").value = ""; nowSel = VARDE.has(sak) ? "lamnad" : "kvar";
+    drawChips(); drawNow();
     if (popup) { popup.remove(); popup = null; }
     sel = null; adding = true; picked = null;
     document.body.classList.remove("viewing", "details");
@@ -700,6 +814,12 @@ window.HITTAT_CONFIG = {
     $("f").reset(); $("drop").classList.remove("has"); $("prev").removeAttribute("src");
     sak = "Vante"; drawChips(); setSheet("half");
   }
+  function drawNow() {
+    const box = $("nowbox");
+    box.classList.toggle("lamnad", nowSel === "lamnad");
+    box.classList.toggle("varde", VARDE.has(sak));
+    for (const b of box.querySelectorAll("[data-now]")) b.setAttribute("aria-checked", b.dataset.now === nowSel);
+  }
   function drawChips() {
     $("sakchips").innerHTML = SAKER.map(s => `<button type="button" role="radio" data-s="${s}" aria-checked="${s === sak}">${s}</button>`).join("");
   }
@@ -709,6 +829,11 @@ window.HITTAT_CONFIG = {
     if (document.activeElement) document.activeElement.blur();
     if (!picked) { repick(); return; }
     const ll = { lat: picked[0], lng: picked[1] };
+    const found = mode !== "tappat";
+    const hos = $("hos").value.trim().slice(0, 80);
+    if (found && nowSel === "lamnad" && !hos) { $("fmsg").textContent = "Skriv var ägaren kan hämta den, t.ex. en butik eller polisen."; $("hos").focus(); return; }
+    const approx = found && VARDE.has(sak);
+    if (approx) { ll.lat = Math.round(ll.lat / 0.0025) * 0.0025; ll.lng = Math.round(ll.lng / 0.0045) * 0.0045; }
     $("pub").disabled = true; $("pub").textContent = "Lägger upp…"; $("fmsg").textContent = "";
     const it = {
       sak, text: $("txt").value.trim().slice(0, 120),
@@ -716,6 +841,7 @@ window.HITTAT_CONFIG = {
       status: "kvar", bild: null
     };
     if (mode === "tappat") it.typ = "tappat";
+    if (found) { it.var_ar = nowSel; if (nowSel === "lamnad") it.lamnad_hos = hos; if (approx) it.ungefar = true; }
     try {
       let id;
       if (demo) {
@@ -733,7 +859,7 @@ window.HITTAT_CONFIG = {
         }
         const { data, error } = await sb.from("fynd").insert(it).select().single();
         if (error) {
-          if (/typ/.test(error.message || "")) throw new Error("databasen behöver uppdateras för efterlysningar. Kör SQL-raden från Ville/Claude.");
+          if (/typ|var_ar|lamnad_hos|ungefar|column/.test(error.message || "")) throw new Error("databasen behöver uppdateras. Kör den senaste SQL-koden i Supabase.");
           throw error;
         }
         upsert(data); id = data.id;
@@ -787,11 +913,27 @@ window.HITTAT_CONFIG = {
   // När tangentbordet öppnas på mobilen: dra upp arket så att fältet syns.
   $("txt").addEventListener("focus", () => { if (mobile()) { setSheet("type"); setTimeout(() => $("txt").scrollIntoView({ block: "center", behavior: "smooth" }), 300); } });
   $("txt").addEventListener("blur", () => { if (mobile() && adding && picked) setSheet("add"); });
-  $("sakchips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { sak = b.dataset.s; drawChips(); } });
+  $("sakchips").addEventListener("click", e => {
+    const b = e.target.closest("[data-s]"); if (!b) return;
+    const was = VARDE.has(sak); sak = b.dataset.s; drawChips();
+    if (VARDE.has(sak) && !was) nowSel = "lamnad";       // föreslå att man tar med värdesaker
+    drawNow();
+  });
+  $("nowchips").addEventListener("click", e => {
+    const b = e.target.closest("[data-now]"); if (!b) return;
+    nowSel = b.dataset.now; drawNow();
+    if (nowSel === "lamnad") setTimeout(() => $("hos").focus(), 50);
+  });
+  $("hos").addEventListener("focus", () => { if (mobile()) { setSheet("type"); setTimeout(() => $("hos").scrollIntoView({ block: "center", behavior: "smooth" }), 300); } });
+  $("hos").addEventListener("blur", () => { if (mobile() && adding && picked) setSheet("add"); });
   $("filter").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filt = b.dataset.f; draw(); } });
   document.addEventListener("click", e => { const b = e.target.closest(".item"); if (b && b.dataset.id) select(b.dataset.id, true); });
   document.addEventListener("click", e => {
     const g = e.target.closest("[data-got]"); if (g) { hamtad(g.dataset.got); return; }
+    const sh = e.target.closest("[data-share]"); if (sh) { share(sh.dataset.share); return; }
+    const rp = e.target.closest("[data-report]"); if (rp) { rp.closest(".pop").classList.toggle("reporting"); if (mobile() && sel) setSheet("view"); return; }
+    const rw = e.target.closest("[data-repwhy]"); if (rw) { report(rw.dataset.repid, rw.dataset.repwhy); return; }
+    const pi = e.target.closest(".pop > img"); if (pi) { $("vimg").src = pi.src; $("viewer").hidden = false; return; }
     const sn = e.target.closest("[data-seen]"); if (sn) {
       const i = items.find(x => x.id === sn.dataset.seen); if (!i) return;
       sel = null; document.body.classList.remove("viewing"); if (popup) { popup.remove(); popup = null; }
@@ -803,6 +945,11 @@ window.HITTAT_CONFIG = {
     const m = e.target.closest("[data-more]"); if (m) { m.closest(".pop").classList.add("open"); if (mobile() && sel) setSheet("view"); if (mobile()) setTimeout(() => m.closest(".pop").querySelector(".opts").scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); return; }
     const l = e.target.closest("[data-less]"); if (l) l.closest(".pop").classList.remove("open");
   });
+  $("viewer").addEventListener("click", () => { $("viewer").hidden = true; $("vimg").removeAttribute("src"); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("viewer").hidden) { $("viewer").hidden = true; } });
+  // Intro första gången man är här
+  try { if (!localStorage.getItem("vt-intro")) $("intro").hidden = false; } catch (e) {}
+  $("introok").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("vt-intro", "1"); } catch (e) {} if (mobile()) setSheet("half"); };
   map.on("click", () => { if (mobile() && !adding && sel) closeView(); });
   map.on("move", () => { if (adding) updWhere(); });
   let rz;
